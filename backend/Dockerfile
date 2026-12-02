@@ -15,7 +15,7 @@ FROM node:24.23.0-alpine3.24 AS runtime
 
 LABEL org.opencontainers.image.title="poll-backend" \
       org.opencontainers.image.description="Poll & Quick Vote backend" \
-      org.opencontainers.image.source="https://github.com/muhammad-ali-khalid/devops-project"
+      org.opencontainers.image.source="https://github.com/AbubakarMajid/devops-project"
 
 ENV NODE_ENV=production \
     PORT=5000

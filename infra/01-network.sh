@@ -7,7 +7,7 @@
 #   └─ AZ b: public 10.20.1.0/24  (ALB[, NAT]) private 10.20.11.0/24 (EC2)
 #   Internet Gateway → public route table (0.0.0.0/0 → IGW)
 #   NAT              → private route table per AZ (0.0.0.0/0 → NAT)
-#     NAT_MODE=instance (default): t4g.nano NAT instance + Elastic IP, ~US$0.13/day
+#     NAT_MODE=instance (default): t4g.micro NAT instance + Elastic IP, ~US$0.26/day
 #     NAT_MODE=gateway:            managed NAT Gateway + Elastic IP,   ~US$1.42/day
 #   S3 Gateway endpoint on the private route tables (free; ECR layers come from S3)
 #
