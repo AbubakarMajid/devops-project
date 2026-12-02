@@ -291,7 +291,7 @@ dismiss stale approvals, require status checks (strict), block force-pushes. Or 
 GitHub CLI (run once after the first CI run so the check names exist):
 
 ```bash
-gh api -X PUT repos/muhammad-ali-khalid/devops-project/branches/main/protection --input - <<'EOF'
+gh api -X PUT repos/AbubakarMajid/devops-project/branches/main/protection --input - <<'EOF'
 {
   "required_status_checks": {
     "strict": true,
