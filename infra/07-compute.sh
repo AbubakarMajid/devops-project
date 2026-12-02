@@ -6,7 +6,7 @@
 #     - latest Amazon Linux 2023 AMI (from the public SSM parameter)
 #     - ${INSTANCE_TYPE}, IAM instance profile, app security group, NO key pair
 #     - IMDSv2 required (hop limit 1: containers cannot reach instance metadata)
-#     - encrypted gp3 root volume, detailed monitoring
+#     - encrypted gp3 root volume; detailed monitoring only if DETAILED_MONITORING=true
 #     - user data: templates/user-data.sh (installs Docker, deploys current tag)
 #   Auto Scaling Group ${ASG_NAME}
 #     - min ${ASG_MIN} / desired ${ASG_DESIRED} / max ${ASG_MAX}, spread over both AZs
@@ -54,6 +54,8 @@ ensure_initial_image_tag() {
 
 ensure_launch_template() {
   local ami user_data lt_data lt_id
+  [[ "$DETAILED_MONITORING" == true || "$DETAILED_MONITORING" == false ]] ||
+    die "DETAILED_MONITORING must be true or false"
   ami="$(aws ssm get-parameter --name "$AMI_PARAM" --query Parameter.Value --output text)"
   log INFO "Using AMI ${ami} (Amazon Linux 2023)"
 
@@ -65,7 +67,7 @@ ensure_launch_template() {
     "IamInstanceProfile": {"Name": "%s"},
     "SecurityGroupIds": ["%s"],
     "UserData": "%s",
-    "Monitoring": {"Enabled": true},
+    "Monitoring": {"Enabled": %s},
     "MetadataOptions": {"HttpTokens": "required", "HttpPutResponseHopLimit": 1, "HttpEndpoint": "enabled"},
     "BlockDeviceMappings": [{"DeviceName": "/dev/xvda",
       "Ebs": {"VolumeSize": %s, "VolumeType": "gp3", "Encrypted": true, "DeleteOnTermination": true}}],
@@ -74,7 +76,7 @@ ensure_launch_template() {
       {"ResourceType": "volume", "Tags": [{"Key": "Name", "Value": "%s-app"}, {"Key": "Project", "Value": "%s"}]}
     ]
   }' "$ami" "$INSTANCE_TYPE" "$(state_require INSTANCE_PROFILE_NAME)" "$(state_require APP_SG_ID)" \
-    "$user_data" "$ROOT_VOLUME_GB" "$PROJECT" "$PROJECT" "$PROJECT" "$PROJECT")"
+    "$user_data" "$DETAILED_MONITORING" "$ROOT_VOLUME_GB" "$PROJECT" "$PROJECT" "$PROJECT" "$PROJECT")"
 
   lt_id="$(aws ec2 describe-launch-templates --launch-template-names "$LAUNCH_TEMPLATE_NAME" \
     --query 'LaunchTemplates[0].LaunchTemplateId' --output text 2>/dev/null || true)"

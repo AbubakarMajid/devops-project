@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # 99-teardown.sh — delete EVERYTHING created by infra/01-07 (reverse order) so
-# nothing keeps billing (NAT Gateway, ALB and EC2 are the main costs).
+# nothing keeps billing (ALB, EC2, NAT and public IPv4 addresses are the main costs).
 #
 # Usage:  infra/99-teardown.sh            # asks for confirmation
 #         ASSUME_YES=true infra/99-teardown.sh
@@ -115,6 +115,17 @@ delete_network() {
     done
     # shellcheck disable=SC2086 # intentional word splitting of IDs
     aws ec2 wait nat-gateway-deleted --nat-gateway-ids $ids
+  fi
+
+  ids="$(aws ec2 describe-instances --filters "Name=vpc-id,Values=${vpc}" "Name=tag:Role,Values=nat" \
+    "Name=instance-state-name,Values=pending,running,stopping,stopped" \
+    --query 'Reservations[].Instances[].InstanceId' --output text)"
+  if [[ -n "$ids" ]]; then
+    log INFO "Terminating NAT instance(s) ${ids}"
+    # shellcheck disable=SC2086 # intentional word splitting of IDs
+    aws ec2 terminate-instances --instance-ids $ids >/dev/null
+    # shellcheck disable=SC2086
+    aws ec2 wait instance-terminated --instance-ids $ids
   fi
 
   ids="$(aws ec2 describe-addresses --filters "Name=tag:Project,Values=${PROJECT}" \
@@ -243,7 +254,7 @@ main() {
 
 This PERMANENTLY deletes the ${PROJECT} stack in account ${AWS_ACCOUNT_ID} (${AWS_REGION}):
   ASG + instances, launch template, ALB + target groups, alarms, dashboard,
-  SNS topic, log groups, NAT Gateway(s), Elastic IPs, VPC ${vpc:-<none>},
+  SNS topic, log groups, NAT instance/Gateway(s), Elastic IPs, VPC ${vpc:-<none>},
   SSM parameters, IAM roles, AWS Budget$([[ "${KEEP_DATA:-false}" == true ]] || printf ', ECR images, S3 bundles, the MongoDB secret').
 EOF
   confirm "Proceed with teardown?" || die "Aborted"

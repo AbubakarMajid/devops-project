@@ -48,7 +48,7 @@ Mongoose/MongoDB) wrapped in a complete DevOps/DevSecOps layer:
           │ │ backend   │ │      │ │ backend   │ │  IMDSv2, encrypted EBS
           │ └───────────┘ │      │ └───────────┘ │
           └──────┬────────┘      └──────┬────────┘
-                 └───── NAT Gateway ────┘──► ECR · Secrets Manager · SSM · CloudWatch
+                 └───── NAT instance ───┘──► ECR · Secrets Manager · SSM · CloudWatch
                                           └─► MongoDB Atlas (URI in Secrets Manager)
 ```
 
@@ -66,36 +66,48 @@ Mongoose/MongoDB) wrapped in a complete DevOps/DevSecOps layer:
 | Subnet                | CIDR                             | AZ    | Route             | Holds                          |
 | --------------------- | -------------------------------- | ----- | ----------------- | ------------------------------ |
 | VPC                   | `10.20.0.0/16`                   | —     | —                 | 65 536 addresses, room to grow |
-| public-a / public-b   | `10.20.0.0/24`, `10.20.1.0/24`   | a / b | `0.0.0.0/0 → IGW` | ALB nodes, NAT Gateway         |
+| public-a / public-b   | `10.20.0.0/24`, `10.20.1.0/24`   | a / b | `0.0.0.0/0 → IGW` | ALB nodes, NAT instance        |
 | private-a / private-b | `10.20.10.0/24`, `10.20.11.0/24` | a / b | `0.0.0.0/0 → NAT` | EC2 app instances (ASG)        |
 
 - **Why these CIDRs.** `10.20.0.0/16` avoids the common `10.0.0.0/16` default and Docker's
   `172.17–31.x` ranges, so it won't clash with a peered VPC, a VPN or the local Compose network.
   `/24` per subnet (251 usable IPs) is far more than an ASG of max 4 needs while keeping the
   address plan readable: public subnets are `10.20.0–9.x`, private ones `10.20.10–19.x`.
-- **Why public vs private.** Only the ALB (and the NAT Gateway) need to be reachable from or
+- **Why public vs private.** Only the ALB (and the NAT instance) need to be reachable from or
   route directly to the internet. The instances have **no public IP** and live in private
   subnets, so the only way in is ALB → app security group. Admin access is SSM Session Manager,
   not SSH, so there is no bastion and no port 22 anywhere.
 - **Why two AZs.** The ALB requires subnets in ≥ 2 AZs, and the ASG spreads instances across
   both, so losing an AZ (or one instance) leaves the app serving.
-- **Why one NAT Gateway.** Instances need outbound HTTPS to ECR, Secrets Manager, SSM,
-  CloudWatch and MongoDB Atlas. One NAT (≈ US$1.4/day) keeps the student budget low; the trade-off
-  is that an outage of AZ a also cuts outbound traffic from AZ b. `NAT_PER_AZ=true` adds a second
-  NAT and per-AZ routing for full AZ independence. S3 traffic (release bundles) goes through a
-  free **S3 gateway endpoint** instead of the NAT.
+- **Why a NAT instance, and only one.** Instances need outbound HTTPS to ECR, Secrets Manager,
+  SSM, CloudWatch and MongoDB Atlas. A `t4g.nano` NAT instance costs about US$0.13/day, against
+  about US$1.42/day plus data for a managed NAT Gateway, which would be the biggest single cost
+  of the stack. Its security group (`poll-app-nat-sg`) only forwards TCP 443 and 27017 from the
+  VPC, with no SSH and no other inbound. Trade-offs:
+  - It is a single point of failure for **outbound** traffic only. The ALB still reaches the
+    app if it fails; what breaks is pulling images, reading secrets and reaching Atlas, and
+    new instances can't bootstrap.
+  - EC2 automatic recovery restarts it on a host failure. Re-running `01-network.sh` replaces
+    it if it's terminated, and the Elastic IP (and so the Atlas allow-list) stays the same.
+  - `NAT_MODE=gateway` switches to a managed NAT Gateway, and `NAT_PER_AZ=true` adds a second
+    NAT for full AZ independence.
+
+  S3 traffic (release bundles) goes through a free **S3 gateway endpoint** instead of the NAT.
+
 - **Why no interface endpoints.** Endpoints for ECR/SSM/Secrets Manager/Logs would cost about
-  US$0.30/day each per AZ — more than the NAT they would partly replace for this traffic volume.
+  US$0.30/day each per AZ, far more than the NAT instance.
 
 **Security group rules** (stateful; nothing else is allowed):
 
-| SG                | Direction | Port       | Peer              | Purpose                                   |
-| ----------------- | --------- | ---------- | ----------------- | ----------------------------------------- |
-| `poll-app-alb-sg` | in        | 80, 443    | `0.0.0.0/0`       | public HTTP/HTTPS                         |
-| `poll-app-alb-sg` | out       | 3000, 5000 | `poll-app-app-sg` | forward to frontend / backend             |
-| `poll-app-app-sg` | in        | 3000, 5000 | `poll-app-alb-sg` | only the ALB reaches the app              |
-| `poll-app-app-sg` | out       | 443        | `0.0.0.0/0`       | ECR, SSM, Secrets Manager, CloudWatch, S3 |
-| `poll-app-app-sg` | out       | 27017      | `0.0.0.0/0`       | MongoDB Atlas                             |
+| SG                | Direction | Port       | Peer              | Purpose                                     |
+| ----------------- | --------- | ---------- | ----------------- | ------------------------------------------- |
+| `poll-app-alb-sg` | in        | 80, 443    | `0.0.0.0/0`       | public HTTP/HTTPS                           |
+| `poll-app-alb-sg` | out       | 3000, 5000 | `poll-app-app-sg` | forward to frontend / backend               |
+| `poll-app-app-sg` | in        | 3000, 5000 | `poll-app-alb-sg` | only the ALB reaches the app                |
+| `poll-app-app-sg` | out       | 443        | `0.0.0.0/0`       | ECR, SSM, Secrets Manager, CloudWatch, S3   |
+| `poll-app-app-sg` | out       | 27017      | `0.0.0.0/0`       | MongoDB Atlas                               |
+| `poll-app-nat-sg` | in        | 443, 27017 | `10.20.0.0/16`    | traffic to forward from the private subnets |
+| `poll-app-nat-sg` | out       | 443, 27017 | `0.0.0.0/0`       | forwarded to the internet / Atlas           |
 
 **Service discovery.**
 
@@ -320,7 +332,7 @@ under Settings → Code security.
 - AWS CLI v2 with **administrator** credentials for the one-off build
   (`aws configure sso` / `aws login`); region `ap-southeast-2`.
 - A MongoDB connection string. Free option: MongoDB Atlas M0 cluster → _Network Access_
-  → add the NAT Gateway Elastic IP (printed by step 1; or `0.0.0.0/0` for a demo) →
+  → add the NAT Elastic IP (printed at the end of step 1; or `0.0.0.0/0` for a demo) →
   create a DB user → copy the `mongodb+srv://…` URI.
 - `ALERT_EMAIL` (required by `00-budget.sh` for budget alerts, also used for alarms);
   `BUDGET_LIMIT_USD` (default 20). Optional: `CERTIFICATE_ARN` (ACM, same region) for HTTPS.
@@ -341,16 +353,16 @@ infra/07-compute.sh                         # launches the ASG on the latest rel
 
 ### 7.2 What each step creates
 
-| Script                   | Resources                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `00-budget.sh`           | **AWS Budget** `poll-app-monthly-cost` (`BUDGET_LIMIT_USD`, default 20 USD/month) with e-mail alerts on actual spend > 50 / 80 / 100 % and forecast > 100 %. Run first, before anything billable.                                                                                                                                                                                                                                                               |
-| `01-network.sh`          | VPC `10.20.0.0/16` (DNS on); **2 public** subnets + **2 private** subnets in 2 AZs; Internet Gateway; public route table (`0.0.0.0/0 → IGW`); Elastic IP + **NAT Gateway**; one private route table per AZ (`0.0.0.0/0 → NAT`); free S3 gateway endpoint. `NAT_PER_AZ=true` adds a second NAT for full AZ independence.                                                                                                                                         |
-| `02-security-groups.sh`  | `poll-app-alb-sg` (80/443 in from anywhere; out only to app SG on 3000/5000). `poll-app-app-sg` (3000/5000 **only from the ALB SG**; **no port 22**; out 443 + 27017).                                                                                                                                                                                                                                                                                          |
-| `03-iam.sh`              | GitHub OIDC provider; **CI/CD role** (main branch only → ECR push, S3 bundle upload, prev-tag param); **deploy role** (`production` environment only → SSM SendCommand to `Project=poll-app` instances, drain/register targets, suspend/resume ASG processes); **EC2 role + instance profile** (ECR pull, read the one secret and `/poll-app/*` params, logs, CloudWatch agent, `AmazonSSMManagedInstanceCore`). Policies: [`infra/policies/`](infra/policies). |
-| `04-registry-secrets.sh` | ECR `poll-frontend`, `poll-backend` (**immutable tags**, scan on push, lifecycle); private, encrypted, TLS-only S3 bucket for release bundles; **Secrets Manager** `poll-app/mongodb-uri` (hidden prompt or `MONGODB_URI` env); SSM parameters `/poll-app/{ecr-registry,artifact-bucket,bundle-tag,config/POLL_TTL_DAYS,cloudwatch-agent-config}` and per service `/poll-app/image-tag/{frontend,backend}`, `/poll-app/prev-image-tag/{frontend,backend}`.      |
-| `05-alb.sh`              | Target groups (`:3000` and `:5000`, health check `GET /health`, 30 s deregistration delay); internet-facing **ALB** in the public subnets; listener `:80` → frontend, rule `/api/*` → backend (HTTPS + redirect if `CERTIFICATE_ARN` set).                                                                                                                                                                                                                      |
-| `06-observability.sh`    | Log groups `/poll-app/{frontend,backend,deployments}` (14-day retention); SNS topic `poll-app-alerts` (+ e-mail); **6 alarms**; **dashboard** `poll-app-dashboard`.                                                                                                                                                                                                                                                                                             |
-| `07-compute.sh`          | **Launch Template** (AL2023, `t3.small`, IMDSv2 required, encrypted gp3, no key pair, user data); **ASG** in private subnets (min 2 / desired 2 / max 4, ELB health checks, both target groups); target-tracking policies (CPU 50 %, 600 req/target/min). Waits for healthy targets and prints the URL.                                                                                                                                                         |
+| Script                   | Resources                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `00-budget.sh`           | **AWS Budget** `poll-app-monthly-cost` (`BUDGET_LIMIT_USD`, default 20 USD/month) with e-mail alerts on actual spend > 50 / 80 / 100 % and forecast > 100 %. Run first, before anything billable.                                                                                                                                                                                                                                                                            |
+| `01-network.sh`          | VPC `10.20.0.0/16` (DNS on); **2 public** subnets + **2 private** subnets in 2 AZs; Internet Gateway; public route table (`0.0.0.0/0 → IGW`); Elastic IP + **NAT instance** (`t4g.nano`, AL2023 arm64, IMDSv2, encrypted disk, source/dest check off, `poll-app-nat-sg`); one private route table per AZ (`0.0.0.0/0 → NAT`); free S3 gateway endpoint. `NAT_MODE=gateway` uses a managed NAT Gateway instead; `NAT_PER_AZ=true` adds a second NAT for full AZ independence. |
+| `02-security-groups.sh`  | `poll-app-alb-sg` (80/443 in from anywhere; out only to app SG on 3000/5000). `poll-app-app-sg` (3000/5000 **only from the ALB SG**; **no port 22**; out 443 + 27017).                                                                                                                                                                                                                                                                                                       |
+| `03-iam.sh`              | GitHub OIDC provider; **CI/CD role** (main branch only → ECR push, S3 bundle upload, prev-tag param); **deploy role** (`production` environment only → SSM SendCommand to `Project=poll-app` instances, drain/register targets, suspend/resume ASG processes); **EC2 role + instance profile** (ECR pull, read the one secret and `/poll-app/*` params, logs, CloudWatch agent, `AmazonSSMManagedInstanceCore`). Policies: [`infra/policies/`](infra/policies).              |
+| `04-registry-secrets.sh` | ECR `poll-frontend`, `poll-backend` (**immutable tags**, scan on push, lifecycle); private, encrypted, TLS-only S3 bucket for release bundles; **Secrets Manager** `poll-app/mongodb-uri` (hidden prompt or `MONGODB_URI` env); SSM parameters `/poll-app/{ecr-registry,artifact-bucket,bundle-tag,config/POLL_TTL_DAYS,cloudwatch-agent-config}` and per service `/poll-app/image-tag/{frontend,backend}`, `/poll-app/prev-image-tag/{frontend,backend}`.                   |
+| `05-alb.sh`              | Target groups (`:3000` and `:5000`, health check `GET /health`, 30 s deregistration delay); internet-facing **ALB** in the public subnets; listener `:80` → frontend, rule `/api/*` → backend (HTTPS + redirect if `CERTIFICATE_ARN` set).                                                                                                                                                                                                                                   |
+| `06-observability.sh`    | Log groups `/poll-app/{frontend,backend,deployments}` (14-day retention); SNS topic `poll-app-alerts` (+ e-mail); **6 alarms**; **dashboard** `poll-app-dashboard`.                                                                                                                                                                                                                                                                                                          |
+| `07-compute.sh`          | **Launch Template** (AL2023, `t3.micro`, IMDSv2 required, encrypted 10 GB gp3, basic monitoring, no key pair, user data); **ASG** in private subnets (min 2 / desired 2 / max 4, ELB health checks, both target groups); target-tracking policies (CPU 50 %, 600 req/target/min). Waits for healthy targets and prints the URL.                                                                                                                                              |
 
 ### 7.3 Key raw AWS CLI commands (excerpt)
 
@@ -514,11 +526,24 @@ through the frontend proxy).
 
 ## 13. Cost
 
-Approximate on-demand cost in ap-southeast-2 while the stack is running: NAT Gateway ≈ US$1.4/day
-plus data, ALB ≈ US$0.6/day, 2 × t3.small ≈ US$1.3/day, plus small amounts for CloudWatch, ECR
-and Secrets Manager. The **AWS Budget** from `00-budget.sh` e-mails you before spend runs away. **Run the teardown when you're not demoing.** For the cheapest setup use
-`INSTANCE_TYPE=t3.micro` (free-tier eligible; 1 GiB RAM is tight but works) and keep
-`NAT_PER_AZ=false`.
+Every component is required by the brief, so each one uses the smallest variant that works.
+Approximate on-demand prices for ap-southeast-2 while the stack runs (check the AWS pricing
+pages for current figures):
+
+| Resource                                         | Choice                            | ≈ US$/day              |
+| ------------------------------------------------ | --------------------------------- | ---------------------- |
+| 2 app instances (ASG minimum required)           | `t3.micro` (1 GiB RAM)            | 0.63                   |
+| Application Load Balancer (required)             | 1 ALB, HTTP only                  | 0.65                   |
+| NAT for the private subnets                      | `t4g.nano` NAT instance           | 0.13                   |
+| Public IPv4 addresses (2 for the ALB, 1 for NAT) | US$0.005/hour each                | 0.36                   |
+| EBS volumes                                      | 2 × 10 GB + 8 GB gp3              | 0.09                   |
+| CloudWatch, Secrets Manager, ECR, S3, SNS        | basic EC2 monitoring, 14-day logs | ~0.05                  |
+| **Total**                                        |                                   | **≈ 1.9 (≈ 57/month)** |
+
+The bigger variants are opt-in: `INSTANCE_TYPE=t3.small`, `NAT_MODE=gateway` (+ US$1.3/day),
+`DETAILED_MONITORING=true` (1-minute EC2 metrics, + US$0.14/day). The **AWS Budget** from
+`00-budget.sh` e-mails you before spend runs away. Scale-out during the load test adds
+US$0.32/day per extra `t3.micro` while it runs.
 
 ---
 
@@ -533,11 +558,12 @@ infra/99-teardown.sh                    # asks for confirmation
 ```
 
 Deletes, in order: ASG (terminates instances) and launch template → ALB, listeners and target
-groups → alarms, dashboard, SNS topic, log groups → VPC endpoint, NAT Gateway(s), Elastic IPs,
+groups → alarms, dashboard, SNS topic, log groups → VPC endpoint, NAT instance / Gateway(s), Elastic IPs,
 Internet Gateway, subnets, route tables, security groups, VPC → ECR repositories, S3 bucket,
 secret (no recovery window) → SSM parameters → IAM roles, instance profile, OIDC provider → AWS Budget.
 It finds resources by name and `Project=poll-app` tag, so it works even without `infra/.state`.
 
 **Don't tear down before grading is complete** (the brief requires the deployment to stay up).
 Afterwards: remove the GitHub secrets/variables, and the Atlas cluster if you created one for this.
-Double-check in the console that **VPC → NAT gateways** and **EC2 → Load balancers** are empty.
+Double-check in the console that **EC2 → Instances**, **VPC → NAT gateways**, **Elastic IPs** and
+**EC2 → Load balancers** are empty.

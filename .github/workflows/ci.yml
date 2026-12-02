@@ -107,7 +107,7 @@ jobs:
       - name: ShellCheck — scripts/ and infra/
         run: |
           shellcheck --version
-          shellcheck -x -S style scripts/*.sh infra/*.sh infra/lib.sh infra/config.env infra/templates/user-data.sh
+          shellcheck -x -S style scripts/*.sh infra/*.sh infra/lib.sh infra/config.env infra/templates/user-data.sh infra/templates/nat-instance-user-data.sh
 
   # ── Stage 4 ────────────────────────────────────────────────────────────────
   format-check:
