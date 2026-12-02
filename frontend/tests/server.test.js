@@ -38,8 +38,19 @@ describe('same-origin API proxy (BACKEND_URL)', () => {
         let body = '';
         req.on('data', (chunk) => (body += chunk));
         req.on('end', () => {
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ method: req.method, path: req.url, body }));
+          res.writeHead(200, {
+            'Content-Type': 'application/json',
+            Location: 'https://evil.example/',
+            'Set-Cookie': 'session=stolen',
+          });
+          res.end(
+            JSON.stringify({
+              method: req.method,
+              path: req.url,
+              body,
+              cookie: req.headers.cookie || null,
+            }),
+          );
         });
       })
       .listen(0, '127.0.0.1', done);
@@ -71,6 +82,33 @@ describe('same-origin API proxy (BACKEND_URL)', () => {
     expect(res.body.path).toBe('/api/polls?x=1');
     expect(JSON.parse(res.body.body)).toEqual({ question: 'Q?' });
   });
+
+  test('forwards only allow-listed headers in both directions', async () => {
+    const proxied = loadAppWithBackend(
+      `http://127.0.0.1:${upstream.address().port}`,
+    );
+    const res = await request(proxied)
+      .get('/api/polls/abc123')
+      .set('Cookie', 'secret=1');
+    expect(res.status).toBe(200);
+    expect(res.body.path).toBe('/api/polls/abc123');
+    expect(res.body.cookie).toBeNull();
+    expect(res.headers['content-type']).toMatch(/application\/json/);
+    expect(res.headers.location).toBeUndefined();
+    expect(res.headers['set-cookie']).toBeUndefined();
+  });
+
+  test.each(['/api//evil.example/x', '/api/polls%2F..%2Fadmin', '/api/a b'])(
+    'rejects unsafe API path %s with 400',
+    async (path) => {
+      const proxied = loadAppWithBackend(
+        `http://127.0.0.1:${upstream.address().port}`,
+      );
+      const res = await request(proxied).get(path);
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ error: 'Invalid API path.' });
+    },
+  );
 
   test('returns 502 when the backend is unreachable', async () => {
     const errorLog = jest.spyOn(console, 'error').mockImplementation(() => {});

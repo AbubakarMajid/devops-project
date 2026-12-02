@@ -14,22 +14,72 @@ app.disable('x-powered-by');
 
 // Optional same-origin API proxy for local development / docker compose.
 // In AWS the ALB routes /api/* straight to the backend, so BACKEND_URL is unset.
+//
+// The proxy never forwards anything it has not explicitly allowed:
+//   - the path must be an /api path made of plain URL characters, and is
+//     rebuilt segment by segment (no host, scheme or "//" can reach upstream);
+//   - only the request headers the API needs are forwarded;
+//   - only safe response headers come back (never Location / Set-Cookie).
+const API_PATH = /^\/api(?:\/[A-Za-z0-9._~-]+)*\/?$/;
+const FORWARD_REQUEST_HEADERS = ['accept', 'content-type', 'content-length'];
+const RETURN_RESPONSE_HEADERS = [
+  'content-type',
+  'content-length',
+  'cache-control',
+  'etag',
+];
+const SAFE_HEADER_VALUE = /^[\x20-\x7E]{1,256}$/;
+
+function pickHeaders(source, allowed) {
+  const picked = new Map();
+  for (const name of allowed) {
+    const value = source[name];
+    if (typeof value === 'string' && SAFE_HEADER_VALUE.test(value)) {
+      picked.set(name, value);
+    }
+  }
+  return Object.fromEntries(picked);
+}
+
+// Returns a sanitised "/api/...?..." path, or null if the URL is not allowed.
+function safeApiPath(originalUrl) {
+  const parsed = new URL(originalUrl, 'http://localhost');
+  if (!API_PATH.test(parsed.pathname)) {
+    return null;
+  }
+  const segments = parsed.pathname
+    .split('/')
+    .filter(Boolean)
+    .map((segment) => encodeURIComponent(segment));
+  const query = new URLSearchParams(parsed.searchParams).toString();
+  return `/${segments.join('/')}${query ? `?${query}` : ''}`;
+}
+
 const BACKEND_URL = process.env.BACKEND_URL;
 if (BACKEND_URL) {
   const target = new URL(BACKEND_URL);
   const transport = target.protocol === 'https:' ? https : http;
   app.use('/api', (req, res) => {
+    const upstreamPath = safeApiPath(req.originalUrl);
+    if (!upstreamPath) {
+      return res.status(400).json({ error: 'Invalid API path.' });
+    }
     const upstream = transport.request(
       {
         protocol: target.protocol,
         hostname: target.hostname,
         port: target.port,
-        path: req.originalUrl,
+        path: upstreamPath,
         method: req.method,
-        headers: { ...req.headers, host: target.host },
+        headers: {
+          ...pickHeaders(req.headers, FORWARD_REQUEST_HEADERS),
+          host: target.host,
+        },
       },
       (upRes) => {
-        res.writeHead(upRes.statusCode, upRes.headers);
+        res
+          .status(upRes.statusCode)
+          .set(pickHeaders(upRes.headers, RETURN_RESPONSE_HEADERS));
         upRes.pipe(res);
       },
     );
