@@ -1,0 +1,20 @@
+﻿{
+    "name":  "devops-project",
+    "version":  "1.0.0",
+    "description":  "",
+    "main":  "index.js",
+    "scripts":  {
+                    "start":  "concurrently --names BACKEND,FRONTEND --prefix-colors blue,green \"npm start --prefix backend\" \"npm start --prefix frontend\"",
+                    "start:backend":  "npm start --prefix backend",
+                    "start:frontend":  "npm start --prefix frontend"
+                },
+    "keywords":  [
+
+                 ],
+    "author":  "",
+    "license":  "ISC",
+    "type":  "commonjs",
+    "devDependencies":  {
+                            "concurrently":  "^10.0.7"
+                        }
+}

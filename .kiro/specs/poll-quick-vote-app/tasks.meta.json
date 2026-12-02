@@ -1,0 +1,428 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Scaffold `backend/` directory with `src/`, `tests/`, `package.json`, `.env.example`, `.eslintrc.js`, `.prettierrc`": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161366832
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161374256
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161653345
+      }
+    ],
+    "1.2 Scaffold `frontend/` directory with `src/`, `package.json`, `.env.example`, `.eslintrc.js`, `.prettierrc`": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161366972
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161377509
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161656033
+      }
+    ],
+    "2.1 Create `backend/src/models/Poll.js` (Mongoose PollModel)": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367078
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161659119
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161894706
+      }
+    ],
+    "2.2 Create `backend/src/helpers/pollResults.js` (`calculatePollResults`)": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367154
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161661807
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161897647
+      }
+    ],
+    "2.3 Create `backend/src/helpers/slugGenerator.js`": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367206
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161664769
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161900620
+      }
+    ],
+    "2.4 Create `backend/src/validators/pollValidator.js`": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367261
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161667701
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161903605
+      }
+    ],
+    "3.1 Create `backend/src/server.js` (Express entry point)": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367304
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161907231
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161990894
+      }
+    ],
+    "3.2 Create `backend/src/routes/polls.js` — POST `/api/polls` (create poll)": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367347
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161994797
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162162370
+      }
+    ],
+    "3.3 Implement `GET /api/polls` (list polls) in `backend/src/routes/polls.js`": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367387
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162000432
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162165742
+      }
+    ],
+    "3.4 Implement `GET /api/polls/:slug` (view poll) in `backend/src/routes/polls.js`": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367439
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162004079
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162173903
+      }
+    ],
+    "3.5 Implement `POST /api/polls/:slug/vote` (cast vote) in `backend/src/routes/polls.js`": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367495
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162008262
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162177908
+      }
+    ],
+    "4. Checkpoint — Backend core complete": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367538
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162856093
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162973352
+      }
+    ],
+    "5.1 Write `backend/tests/pollResults.test.js`": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367578
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162282361
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162678360
+      }
+    ],
+    "5.2 Write `backend/tests/pollValidator.test.js`": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367617
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162285414
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162683536
+      }
+    ],
+    "5.5 Write `backend/tests/routes.test.js` using Jest + Supertest with mocked PollModel": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367656
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162288783
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162693540
+      }
+    ],
+    "6.1 Create `frontend/src/server.js`": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367695
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162012306
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162182057
+      }
+    ],
+    "6.2 Create `frontend/src/public/css/styles.css`": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367731
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162189796
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162277557
+      }
+    ],
+    "7.1 Create `frontend/src/public/index.html`": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367783
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162292747
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162701271
+      }
+    ],
+    "7.2 Create `frontend/src/public/js/create.js`": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367846
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162723641
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162838923
+      }
+    ],
+    "8.1 Create `frontend/src/public/poll.html`": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367889
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162296536
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162714027
+      }
+    ],
+    "8.2 Create `frontend/src/public/js/vote.js`": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367930
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162731536
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162846179
+      }
+    ],
+    "9. Final checkpoint — Full stack wired": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161367971
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162977893
+      },
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796163167514
+      }
+    ],
+    "1. Set up project structure and configuration": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161656099
+      }
+    ],
+    "2. Implement the data model and core helpers": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796161903682
+      }
+    ],
+    "3. Implement backend Express app and route handlers": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162178082
+      }
+    ],
+    "6. Implement the frontend static server": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162277681
+      }
+    ],
+    "5. Write backend unit and property tests": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162693715
+      }
+    ],
+    "7. Implement Create Poll page": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162838970
+      }
+    ],
+    "8. Implement Poll Vote & Results page": [
+      {
+        "executionId": "70cf1105-219f-4a73-b833-16f57ee97366",
+        "chatSessionId": "sess_0ec0a233-d552-4c8f-b982-ba8adf3d315d",
+        "timestamp": 1796162846280
+      }
+    ]
+  }
+}
